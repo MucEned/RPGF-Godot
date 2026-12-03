@@ -1,0 +1,15 @@
+# Godot: cache và file sinh ra khi import (ROADMAP P0-01).
+# KHÔNG ignore *.import và *.uid: phải commit để ID và cấu hình import ổn định.
+.godot/
+
+# Bản build / export
+/build/
+
+# File rác của hệ điều hành và editor
+.DS_Store
+Thumbs.db
+*.tmp
+*~
+
+# Cấu hình Claude Code riêng của từng máy
+.claude/settings.local.json

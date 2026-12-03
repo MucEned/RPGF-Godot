@@ -1,0 +1,16 @@
+# Chuẩn hóa xuống dòng LF cho mọi file text (ROADMAP P0-01).
+* text=auto eol=lf
+
+# File nhị phân: không đổi xuống dòng, không diff text
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.webp   binary
+*.ogg    binary
+*.wav    binary
+*.mp3    binary
+*.ttf    binary
+*.otf    binary
+*.woff   binary
+*.woff2  binary
+*.zip    binary
