@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RpgSettings" format=3]
+
+[ext_resource type="Script" path="res://addons/rpg_core/settings/rpg_settings.gd" id="1_rpgset"]
+
+[resource]
+script = ExtResource("1_rpgset")
+maps_dir = "res://game/maps"
+scripts_dir = "res://game/scripts"
+data_dir = "res://game/data"
+presets_dir = "res://game/data/presets"

@@ -138,7 +138,7 @@ Pipeline nội dung
   CLI và story test có thể parse thẳng file .rps, không cần bước import
 ```
 
-> **Vì sao importer không lưu command (spike P0-06e):** `ResourceSaver` chỉ lưu được `Resource` và dữ liệu thuần (Dictionary, Array, String, số). `RpgCommand` là `RefCounted`, nên nếu nằm trong `RpgScript` thì sẽ mất khi lưu. Vì vậy resource đã import chỉ giữ `source` và AST dạng Dictionary/Array thuần; command được dựng khi load và cache theo resource. Cách này còn giúp CLI đọc thẳng `.rps` mà không phụ thuộc vào bước import.
+> **Vì sao importer chỉ lưu source + AST (spike P0-06e, đã chạy trên Godot 4.7.2 qua CI):** spike cho thấy `.tres` **lưu và nạp lại được** object `RefCounted` có script kèm giá trị biến (giả định "mất hết lệnh" của review là sai). Quyết định vẫn giữ vì: (1) CLI và story test đọc thẳng `.rps` nên dù sao cũng cần parse lúc chạy; (2) file đã import không gắn vào cấu trúc bên trong của từng class lệnh, đổi lệnh không làm hỏng dữ liệu đã import; (3) dữ liệu thuần dễ xem, dễ so sánh, dễ học hơn. Đổi lại phải compile AST lúc load (có cache). Người dùng có thể xem lại quyết định này ở P2-04.
 
 ### 4.1. RPG Script: ví dụ (cú pháp sẽ chốt ở P2-04)
 Cú pháp dựa trên thụt lề, gần với Yarn Spinner / Python. Dòng thoại bắt đầu bằng **id nhân vật** (`mira`), tên hiển thị lấy từ Character data (§4.3).
@@ -728,7 +728,7 @@ Yêu cầu chi tiết: `docs/TOOL_UX.md`. Đặc tả từng tool do `rpgf-tools
 ### v2.2 — 2026-12-03 (sửa theo review tài liệu)
 | # | Thay đổi | Ảnh hưởng |
 |---|---|---|
-| D13 | Importer chỉ lưu **source + AST thuần**; command dựng lúc load (`CompiledScript`) | §4 pipeline, §4.2, P0-06 (e), P2-05, P2-06, R5 |
+| D13 | Importer chỉ lưu **source + AST thuần**; command dựng lúc load (`CompiledScript`). Spike P0-06e cho thấy Godot 4.7 lưu được object lệnh, nhưng quyết định giữ vì lý do khác (§4) | §4 pipeline, §4.2, P0-06 (e), P2-05, P2-06, R5 |
 | D14 | Plugin đăng ký bằng **`ensure_registered()` idempotent** trong `_enter_tree()`, không dựa vào `_enable_plugin()` | ADR-16 (2), P0-03, P0-05, P0-06 (f) |
 | D15 | Git: commit `.import` và `.uid`, chỉ ignore `.godot/` và `build/`; thêm `.gitattributes` (`eol=lf`) | P0-01, §5 |
 | D16 | Luôn `--import` trước khi chạy `-s` (CLI, GUT); entry CLI dùng `preload`; thêm **CI** | P0-06 (a), P0-07, P0-12, Gate 0, §9, §11, R17; AGENT_TEAM §6 |
@@ -767,7 +767,7 @@ Bản đầu tiên.
 
 | Phase | Trạng thái | Bắt đầu | Kết thúc | Ghi chú |
 |---|---|---|---|---|
-| 0 — Nền móng | 🟡 Đang làm | 2026-12-03 | | Đã có khung repo, docs, `CLAUDE.md`, agent (một phần P0-01, P0-08) |
+| 0 — Nền móng | 🟡 Đang làm | 2026-12-03 | | Chưa có Godot trên máy: kiểm chứng bằng CI. Chi tiết ở `docs/sprints/phase-0.md` |
 | 1 — Thế giới đi được | ⬜ | | | |
 | 2 — RPG Script & hội thoại | ⬜ | | | |
 | 3 — Tiến trình & Save | ⬜ | | | |
