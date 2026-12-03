@@ -767,7 +767,7 @@ Bản đầu tiên.
 
 | Phase | Trạng thái | Bắt đầu | Kết thúc | Ghi chú |
 |---|---|---|---|---|
-| 0 — Nền móng | 🟡 Đang làm | 2026-12-03 | | Đã có khung repo, docs, `CLAUDE.md`, agent (một phần P0-01, P0-08) |
+| 0 — Nền móng | 🟡 Đang làm | 2026-12-03 | | Chưa có Godot trên máy: kiểm chứng bằng CI. Chi tiết ở `docs/sprints/phase-0.md` |
 | 1 — Thế giới đi được | ⬜ | | | |
 | 2 — RPG Script & hội thoại | ⬜ | | | |
 | 3 — Tiến trình & Save | ⬜ | | | |
