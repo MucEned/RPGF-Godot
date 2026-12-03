@@ -1,8 +1,7 @@
 extends GutTest
 ## Spike P0-06 (e): importer chỉ nên lưu source + AST thuần.
 ## 1. AST lồng nhau (Dictionary/Array/String/số) lưu bằng ResourceSaver rồi nạp lại phải giống hệt.
-## 2. Lệnh (object RefCounted giữ tham số trong biến script) đặt trong resource thì mất
-##    dữ liệu khi lưu/nạp: đó là lý do importer không được lưu command.
+## 2. Ghi lại hành vi thật của Godot 4.7 với object lệnh (RefCounted có script) nằm trong resource.
 
 const AstHolder := preload("res://tests/unit/spike/ast_holder.gd")
 const FakeCommand := preload("res://tests/unit/spike/fake_command.gd")
@@ -48,10 +47,11 @@ func test_plain_ast_round_trips() -> void:
 	assert_eq(JSON.stringify(loaded.ast, "", true), JSON.stringify(holder.ast, "", true), "AST giống hệt sau khi nạp lại")
 
 
-func test_command_object_loses_its_data() -> void:
-	# Kết quả spike (CI, Godot 4.7.2): định dạng .tres CÓ ghi object thường dạng
-	# Object(Class, ...), nhưng chỉ ghi thuộc tính có cờ STORAGE. Biến script thường
-	# của một lệnh (không @export) không được ghi, nên lệnh nạp lại bị rỗng dữ liệu.
+func test_command_object_round_trips() -> void:
+	# KẾT QUẢ SPIKE (CI, Godot 4.7.2): khác với giả định ban đầu của review, định dạng .tres
+	# lưu và nạp lại được object RefCounted có script, KÈM giá trị biến script thường.
+	# Test này ghi lại hành vi đó; nếu một phiên bản Godot sau đổi hành vi, test sẽ báo.
+	# Quyết định "importer chỉ lưu source + AST" vẫn giữ vì lý do khác (ROADMAP §4).
 	var cmd := FakeCommand.new()
 	cmd.speaker = "mira"
 	cmd.text = "Chào!"
@@ -61,4 +61,4 @@ func test_command_object_loses_its_data() -> void:
 	assert_not_null(loaded)
 	var value = loaded.ast.get("command")
 	var survived: bool = value is Object and value.get("text") == "Chào!" and value.get("speaker") == "mira"
-	assert_false(survived, "dữ liệu của lệnh không sống sót qua lưu/nạp (giá trị: %s)" % [value])
+	assert_true(survived, "object lệnh sống sót qua lưu/nạp trên Godot 4.7 (giá trị: %s)" % [value])

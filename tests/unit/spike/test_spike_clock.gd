@@ -27,5 +27,7 @@ func test_fast_forward_keeps_order() -> void:
 func test_real_time_wait_takes_time() -> void:
 	var clock := RpgClockScript.new(get_tree(), false)
 	var start := Time.get_ticks_msec()
-	await clock.wait(0.2)
-	assert_gte(Time.get_ticks_msec() - start, 150, "chế độ thường chờ thời gian thật")
+	await clock.wait(0.5)
+	# Ngưỡng thấp hơn 500 ms vì SceneTreeTimer đếm theo delta của frame: frame đầu tiên
+	# có thể mang delta lớn (thời gian trước khi tạo timer). Mục đích chỉ là: không xong tức thì.
+	assert_gte(Time.get_ticks_msec() - start, 100, "chế độ thường chờ thời gian thật")
