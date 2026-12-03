@@ -1,0 +1,93 @@
+# CI (P0-12): chạy từ clone sạch, giống máy mới của người dùng.
+# Import → kiểm tra idempotent → main scene → GUT → rpgf → smoke test → repo phải sạch.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  godot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+
+      - name: Tải Godot ${{ env.GODOT_VERSION }}
+        run: |
+          if [ ! -x "$HOME/godot/godot" ]; then
+            mkdir -p "$HOME/godot"
+            curl -fsSL -o /tmp/godot.zip \
+              "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+            unzip -q /tmp/godot.zip -d "$HOME/godot"
+            mv "$HOME/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$HOME/godot/godot"
+          fi
+          echo "GODOT=$HOME/godot/godot" >> "$GITHUB_ENV"
+          "$HOME/godot/godot" --version
+
+      - name: Kiểm tra tĩnh addon
+        run: python3 tools/smoke_test/static_check.py addons/rpg_core
+
+      - name: Import lần 1 (clone sạch, chưa có .godot/)
+        run: $GODOT --headless --path . --import
+
+      - name: Import lần 2 (ensure_registered phải idempotent)
+        run: |
+          cp project.godot /tmp/project.after1
+          $GODOT --headless --path . --import
+          diff -u /tmp/project.after1 project.godot
+
+      - name: Ghi lại file do import sinh ra
+        if: always()
+        run: |
+          git add -A -N
+          git diff --binary > import.patch || true
+          echo "== git status sau import"
+          git status --porcelain
+          echo "== import.patch"
+          cat import.patch
+
+      - name: Upload import.patch
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: import-patch
+          path: import.patch
+          if-no-files-found: ignore
+
+      - name: Chạy main scene vài frame
+        run: $GODOT --headless --path . --quit-after 30
+
+      - name: Unit test (GUT)
+        run: $GODOT --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit
+
+      - name: CLI rpgf
+        run: |
+          RPGF="$GODOT --headless --path . -s addons/rpg_core/cli/rpgf.gd --"
+          $RPGF --help
+          $RPGF version --json | tail -n 1 | python3 -m json.tool
+          echo "== spike P0-06 (a): autoload khi chạy -s"
+          $RPGF spike-autoload --json | tail -n 1
+          echo "== lệnh không tồn tại phải trả mã thoát 1"
+          set +e; $RPGF khong-co-lenh --json; code=$?; set -e
+          test "$code" -eq 1
+
+      - name: Smoke test addon
+        run: tools/smoke_test/smoke_test.sh
+
+      - name: Repo phải sạch sau import (P0-01)
+        run: |
+          rm -f import.patch
+          git status --porcelain
+          test -z "$(git status --porcelain)"
