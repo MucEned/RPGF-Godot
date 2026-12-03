@@ -108,20 +108,27 @@ static func default_input_actions() -> Dictionary:
 	}
 
 
+# device = -1: nhận từ mọi thiết bị, giống action tạo bằng Input Map của editor.
+const ALL_DEVICES := -1
+
+
 static func _key(keycode: Key) -> InputEventKey:
 	var event := InputEventKey.new()
+	event.device = ALL_DEVICES
 	event.physical_keycode = keycode
 	return event
 
 
 static func _joy_button(button: JoyButton) -> InputEventJoypadButton:
 	var event := InputEventJoypadButton.new()
+	event.device = ALL_DEVICES
 	event.button_index = button
 	return event
 
 
 static func _joy_axis(axis: JoyAxis, value: float) -> InputEventJoypadMotion:
 	var event := InputEventJoypadMotion.new()
+	event.device = ALL_DEVICES
 	event.axis = axis
 	event.axis_value = value
 	return event

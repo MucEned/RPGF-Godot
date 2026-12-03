@@ -138,7 +138,7 @@ Pipeline nội dung
   CLI và story test có thể parse thẳng file .rps, không cần bước import
 ```
 
-> **Vì sao importer không lưu command (spike P0-06e):** `ResourceSaver` chỉ lưu được `Resource` và dữ liệu thuần (Dictionary, Array, String, số). `RpgCommand` là `RefCounted`, nên nếu nằm trong `RpgScript` thì sẽ mất khi lưu. Vì vậy resource đã import chỉ giữ `source` và AST dạng Dictionary/Array thuần; command được dựng khi load và cache theo resource. Cách này còn giúp CLI đọc thẳng `.rps` mà không phụ thuộc vào bước import.
+> **Vì sao importer không lưu command (spike P0-06e, đã chạy trên Godot 4.7.2 qua CI):** định dạng `.tres` có ghi object thường dưới dạng `Object(Class, …)`, nhưng chỉ ghi thuộc tính có cờ STORAGE. Tham số của `RpgCommand` nằm trong biến script thường (không `@export`), nên lệnh nạp lại bị rỗng dữ liệu; nếu `@export` hết thì file đã import lại gắn chặt vào cấu trúc class của từng lệnh. Vì vậy resource đã import chỉ giữ `source` và AST dạng Dictionary/Array thuần; command được dựng khi load và cache theo resource. Cách này còn giúp CLI đọc thẳng `.rps` mà không phụ thuộc vào bước import.
 
 ### 4.1. RPG Script: ví dụ (cú pháp sẽ chốt ở P2-04)
 Cú pháp dựa trên thụt lề, gần với Yarn Spinner / Python. Dòng thoại bắt đầu bằng **id nhân vật** (`mira`), tên hiển thị lấy từ Character data (§4.3).
